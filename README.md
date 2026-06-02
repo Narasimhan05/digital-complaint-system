@@ -110,6 +110,8 @@ mvn spring-boot:run
 The API will start at `http://localhost:8080`
 Swagger UI: `http://localhost:8080/swagger-ui.html`
 
+For the fastest Render + Vercel deployment path, follow [`DEPLOYMENT.md`](DEPLOYMENT.md).
+
 ### Frontend
 
 ```bash

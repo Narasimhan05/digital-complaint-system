@@ -1,0 +1,40 @@
+services:
+  - type: pserv
+    runtime: image
+    name: digital-complaint-mysql
+    image:
+      url: docker.io/mysql:8.0
+    envVars:
+      - key: MYSQL_DATABASE
+        value: digital_complaints
+      - key: MYSQL_USER
+        value: digital_user
+      - key: MYSQL_PASSWORD
+        generateValue: true
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+    disk:
+      name: mysql-data
+      mountPath: /var/lib/mysql
+      sizeGB: 10
+
+  - type: web
+    runtime: docker
+    name: digital-complaint-backend
+    rootDir: backend
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:mysql://digital-complaint-mysql:3306/digital_complaints?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - key: SPRING_DATASOURCE_USERNAME
+        value: digital_user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromService:
+          type: pserv
+          name: digital-complaint-mysql
+          envVarKey: MYSQL_PASSWORD
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ALLOWED_ORIGIN_PATTERNS
+        value: http://localhost:5173,http://localhost:3000,https://*.vercel.app
