@@ -103,7 +103,8 @@ mysql -u root -p -e "CREATE DATABASE digital_complaints;"
 # 2. Navigate to backend
 cd backend
 
-# 3. Run Spring Boot
+# 3. Set a fresh signing secret, then run Spring Boot
+export JWT_SECRET="$(openssl rand -hex 32)"
 mvn spring-boot:run
 ```
 
@@ -131,33 +132,7 @@ The app will start at `http://localhost:5173`
 
 ## ☁️ Deployment
 
-### Backend → Render.com
-
-1. Push code to GitHub
-2. Create a **Web Service** on [Render](https://render.com)
-3. Connect your repo, set root directory to `backend`
-4. Set runtime to **Docker**
-5. Add environment variables:
-   - `SPRING_DATASOURCE_URL` — Aiven MySQL JDBC URL
-   - `SPRING_DATASOURCE_USERNAME`
-   - `SPRING_DATASOURCE_PASSWORD`
-   - `JWT_SECRET` — strong random string
-   - `ALLOWED_ORIGINS` — your Vercel URL
-
-### Database → Aiven MySQL
-
-1. Create free MySQL service at [aiven.io](https://aiven.io)
-2. Copy the JDBC connection string
-3. Set it as `SPRING_DATASOURCE_URL` in Render
-
-### Frontend → Vercel
-
-1. Import repo on [Vercel](https://vercel.com)
-2. Set root directory to `frontend`
-3. Build command: `npm run build`
-4. Output directory: `dist`
-5. Add environment variable:
-   - `VITE_API_URL` — your Render backend URL + `/api`
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the Railway MySQL/API and Vercel frontend walkthrough.
 
 ---
 
@@ -168,7 +143,6 @@ The app will start at `http://localhost:5173`
 |--------|----------|-------------|
 | POST | `/api/auth/register` | Register new user |
 | POST | `/api/auth/login` | Login & get JWT |
-| POST | `/api/auth/register-admin` | Register admin |
 
 ### Complaints (Authenticated)
 | Method | Endpoint | Description |
@@ -189,29 +163,9 @@ The app will start at `http://localhost:5173`
 
 ---
 
-## 🔑 Default Test Accounts
+## Test accounts
 
-After starting, register via the API or UI:
-
-**Admin:**
-```json
-POST /api/auth/register-admin
-{
-  "name": "Admin User",
-  "email": "admin@test.com",
-  "password": "admin123"
-}
-```
-
-**User:**
-```json
-POST /api/auth/register
-{
-  "name": "John Doe",
-  "email": "john@test.com",
-  "password": "user123"
-}
-```
+Sign up as a normal user in the UI. Provision the first admin through host environment variables as described in [DEPLOYMENT.md](DEPLOYMENT.md). There are no shared administrator credentials.
 
 ---
 

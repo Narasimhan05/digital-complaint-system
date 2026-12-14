@@ -38,14 +38,4 @@ public class AuthController {
         AuthResponse response = authService.login(request);
         return ResponseEntity.ok(ApiResponse.success("Login successful", response));
     }
-
-    @PostMapping("/register-admin")
-    @Operation(summary = "Register an admin user (for initial setup)")
-    public ResponseEntity<ApiResponse<AuthResponse>> registerAdmin(
-            @Valid @RequestBody RegisterRequest request) {
-        AuthResponse response = authService.registerAdmin(request);
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Admin registered successfully", response));
-    }
 }

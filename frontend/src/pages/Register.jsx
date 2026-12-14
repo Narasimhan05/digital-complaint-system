@@ -10,7 +10,6 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -19,11 +18,10 @@ export default function Register() {
     e.preventDefault();
     setLoading(true);
     try {
-      const registerFn = isAdmin ? authAPI.registerAdmin : authAPI.register;
-      const res = await registerFn({ name, email, password });
+      const res = await authAPI.register({ name, email, password });
       login(res.data.data);
       toast.success('Account created successfully!');
-      navigate(res.data.data.role === 'ADMIN' ? '/admin/dashboard' : '/dashboard');
+      navigate('/dashboard');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Registration failed');
     } finally {
@@ -124,23 +122,6 @@ export default function Register() {
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
-            </div>
-
-            <div className="form-group">
-              <label
-                style={{
-                  display: 'flex', alignItems: 'center', gap: '10px',
-                  cursor: 'pointer', fontSize: '14px', color: 'var(--text-secondary)',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={isAdmin}
-                  onChange={(e) => setIsAdmin(e.target.checked)}
-                  style={{ width: '16px', height: '16px', accentColor: 'var(--accent-blue)' }}
-                />
-                Register as Admin
-              </label>
             </div>
 
             <button

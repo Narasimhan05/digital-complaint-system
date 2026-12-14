@@ -76,32 +76,4 @@ public class AuthService {
                 .userId(user.getId())
                 .build();
     }
-
-    /**
-     * Register an admin user (for initial setup / seeding).
-     */
-    public AuthResponse registerAdmin(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new BadRequestException("Email is already registered");
-        }
-
-        User user = User.builder()
-                .name(request.getName())
-                .email(request.getEmail())
-                .password(passwordEncoder.encode(request.getPassword()))
-                .role(Role.ADMIN)
-                .build();
-
-        user = userRepository.save(user);
-
-        String token = tokenProvider.generateTokenFromEmail(user.getEmail());
-
-        return AuthResponse.builder()
-                .token(token)
-                .name(user.getName())
-                .email(user.getEmail())
-                .role(user.getRole())
-                .userId(user.getId())
-                .build();
-    }
 }

@@ -58,16 +58,16 @@ public class ComplaintController {
     @GetMapping("/{id}")
     @Operation(summary = "Get complaint details by ID")
     public ResponseEntity<ApiResponse<ComplaintResponse>> getComplaint(
-            @PathVariable Long id) {
-        ComplaintResponse response = complaintService.getComplaintById(id);
+            @PathVariable Long id, Authentication authentication) {
+        ComplaintResponse response = complaintService.getComplaintById(id, authentication.getName());
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
     @GetMapping("/{id}/history")
     @Operation(summary = "Get complaint status change history")
     public ResponseEntity<ApiResponse<List<ComplaintHistoryResponse>>> getComplaintHistory(
-            @PathVariable Long id) {
-        List<ComplaintHistoryResponse> history = complaintService.getComplaintHistory(id);
+            @PathVariable Long id, Authentication authentication) {
+        List<ComplaintHistoryResponse> history = complaintService.getComplaintHistory(id, authentication.getName());
         return ResponseEntity.ok(ApiResponse.success(history));
     }
 }

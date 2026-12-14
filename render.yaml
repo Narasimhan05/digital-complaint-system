@@ -36,5 +36,5 @@ services:
           envVarKey: MYSQL_PASSWORD
       - key: JWT_SECRET
         generateValue: true
-      - key: ALLOWED_ORIGIN_PATTERNS
-        value: http://localhost:5173,http://localhost:3000,https://*.vercel.app
+      - key: ALLOWED_ORIGINS
+        sync: false

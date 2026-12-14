@@ -11,9 +11,12 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ComplaintRepository extends JpaRepository<Complaint, Long> {
+
+    Optional<Complaint> findByIdAndRaisedById(Long id, Long userId);
 
     // User queries
     Page<Complaint> findByRaisedByIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
