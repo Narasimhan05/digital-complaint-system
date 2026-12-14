@@ -7,6 +7,7 @@ import com.digitalcomp.entity.Complaint;
 import com.digitalcomp.entity.ComplaintHistory;
 import com.digitalcomp.entity.User;
 import com.digitalcomp.enums.ComplaintStatus;
+import com.digitalcomp.enums.Role;
 import com.digitalcomp.exception.ResourceNotFoundException;
 import com.digitalcomp.repository.ComplaintHistoryRepository;
 import com.digitalcomp.repository.ComplaintRepository;
@@ -97,24 +98,26 @@ public class ComplaintService {
         return complaints.map(this::mapToResponse);
     }
 
-    public ComplaintResponse getComplaintById(Long id) {
-        Complaint complaint = complaintRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Complaint not found with id: " + id));
-        return mapToResponse(complaint);
+    @Transactional(readOnly = true)
+    public ComplaintResponse getComplaintById(Long id, String userEmail) {
+        return mapToResponse(requireReadableComplaint(id, userEmail));
     }
 
-    public List<ComplaintHistoryResponse> getComplaintHistory(Long complaintId) {
-        // Verify complaint exists
-        if (!complaintRepository.existsById(complaintId)) {
-            throw new ResourceNotFoundException("Complaint not found with id: " + complaintId);
-        }
-
-        List<ComplaintHistory> history = historyRepository
-                .findByComplaintIdOrderByChangedAtDesc(complaintId);
-
-        return history.stream()
+    @Transactional(readOnly = true)
+    public List<ComplaintHistoryResponse> getComplaintHistory(Long complaintId, String userEmail) {
+        requireReadableComplaint(complaintId, userEmail);
+        return historyRepository.findByComplaintIdOrderByChangedAtDesc(complaintId).stream()
                 .map(this::mapToHistoryResponse)
                 .collect(Collectors.toList());
+    }
+
+    private Complaint requireReadableComplaint(Long id, String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        var result = user.getRole() == Role.ADMIN
+                ? complaintRepository.findById(id)
+                : complaintRepository.findByIdAndRaisedById(id, user.getId());
+        return result.orElseThrow(() -> new ResourceNotFoundException("Complaint not found"));
     }
 
     // ========== Mapper Methods ==========

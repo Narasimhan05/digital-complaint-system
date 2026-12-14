@@ -32,24 +32,6 @@
           }]
         },
         {
-          "name": "Register Admin",
-          "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/auth/register-admin",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Admin User\",\n  \"email\": \"admin@test.com\",\n  \"password\": \"admin123\"\n}"
-            }
-          },
-          "event": [{
-            "listen": "test",
-            "script": {
-              "exec": ["var jsonData = pm.response.json();\npm.collectionVariables.set('adminToken', jsonData.data.token);"]
-            }
-          }]
-        },
-        {
           "name": "Login",
           "request": {
             "method": "POST",
